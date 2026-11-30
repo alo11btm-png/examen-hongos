@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clasificación de hongos por votos</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --fondo: #f4f1ea;
+      --tarjeta: #fffdf8;
+      --texto: #1f2419;
+      --linea: #d9d1c3;
+      --acento: #3d5a32;
+      --venenoso: #8c2f2f;
+      --comestible: #2f6b45;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--fondo);
+      color: var(--texto);
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    h1 { font-size: 2rem; margin-bottom: 0.3rem; }
+    p { line-height: 1.45; }
+    form, .resultado {
+      background: var(--tarjeta);
+      border: 1px solid var(--linea);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+    .rejilla {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    label { display: block; font-size: 0.95rem; margin-bottom: 6px; }
+    select, button {
+      width: 100%;
+      font: inherit;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--linea);
+      background: white;
+    }
+    button {
+      margin-top: 18px;
+      background: var(--acento);
+      color: white;
+      border: 0;
+      cursor: pointer;
+    }
+    .error { color: var(--venenoso); }
+    .final {
+      font-size: 1.4rem;
+      margin: 0 0 12px;
+    }
+    .comestible { color: var(--comestible); }
+    .venenoso { color: var(--venenoso); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--linea); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Clasificación de hongos</h1>
+    <p>
+      Cada observación se clasifica con Árbol, KNN 1 y SVM.
+      La clase final es la que reúne más votos.
+      0 es comestible y 1 es venenoso, igual que en el entrenamiento.
+    </p>
+
+    <form method="post">
+      <div class="rejilla">
+        {% for atributo in atributos %}
+        <div>
+          <label for="{{ atributo.nombre }}">{{ atributo.etiqueta }}</label>
+          <select id="{{ atributo.nombre }}" name="{{ atributo.nombre }}" required>
+            {% for valor, texto in atributo.opciones %}
+            <option value="{{ valor }}" {% if seleccion.get(atributo.nombre) == valor %}selected{% endif %}>
+              {{ texto }} — código {{ valor }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endfor %}
+      </div>
+      <button type="submit">Clasificar</button>
+    </form>
+
+    {% if error %}
+    <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if resultado %}
+    <section class="resultado">
+      <p class="final {{ 'comestible' if resultado.clase_final == 0 else 'venenoso' }}">
+        Predicción final: {{ resultado.nombre_final }} (clase {{ resultado.clase_final }})
+        con {{ resultado.votos_ganadores }} de 3 votos
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Modelo</th>
+            <th>Predicción</th>
+            <th>Clase</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for voto in resultado.votos %}
+          <tr>
+            <td>{{ voto.etiqueta }}</td>
+            <td>{{ voto.nombre_clase }}</td>
+            <td>{{ voto.clase }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>
